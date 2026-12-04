@@ -6,7 +6,6 @@ const barcode = readFile(FILE_NAME)
   .map((line) => line)
   .flatMap((barcode) => barcode.split(''))
 
-let result = 0
 let instruction = []
 for (let i = 1; i <= barcode.length; i++) {
   instruction = barcode.slice(0, i)
@@ -27,6 +26,6 @@ for (let i = 1; i <= barcode.length; i++) {
     break
   }
 }
-result += instruction.length
+const result = instruction.length
 
 console.log(result)
