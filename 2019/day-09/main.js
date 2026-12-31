@@ -1,0 +1,123 @@
+import { readFile } from '../../utils/file-utils.js'
+
+const FILE_NAME = 'input/input.txt'
+
+const PROGRAM = readFile(FILE_NAME)[0]
+  .split(',')
+  .map((n) => Number.parseInt(n))
+
+const ADD_OPCODE = '01'
+const MULTIPLY_OPCODE = '02'
+const WRITE_OPCODE = '03'
+const READ_OPCODE = '04'
+const JUMP_IF_TRUE_OPCODE = '05'
+const JUMP_IF_FALSE_OPCODE = '06'
+const LESS_THAN_OPCODE = '07'
+const EQUALS_OPCODE = '08'
+const RELATIVE_OPCODE = '09'
+const END_OPCODE = '99'
+
+const IMMEDIATE_MODE = '1'
+const RELATIVE_MODE = '2'
+
+const OPCODE_SHIFTS = {}
+OPCODE_SHIFTS[ADD_OPCODE] = 4
+OPCODE_SHIFTS[MULTIPLY_OPCODE] = 4
+OPCODE_SHIFTS[WRITE_OPCODE] = 2
+OPCODE_SHIFTS[READ_OPCODE] = 2
+OPCODE_SHIFTS[JUMP_IF_TRUE_OPCODE] = 3
+OPCODE_SHIFTS[JUMP_IF_FALSE_OPCODE] = 3
+OPCODE_SHIFTS[LESS_THAN_OPCODE] = 4
+OPCODE_SHIFTS[EQUALS_OPCODE] = 4
+OPCODE_SHIFTS[RELATIVE_OPCODE] = 2
+
+const runProgram = () => {
+  const program = [...PROGRAM]
+  const input = 1
+
+  let i = 0,
+    relativeBase = 0
+  const output = []
+  while (true) {
+    const instruction = (program[i] + '').split('').toReversed()
+    const opcode = (instruction[1] ?? '0') + instruction[0]
+
+    let parameter1, parameter2
+
+    if (instruction[2] === IMMEDIATE_MODE) {
+      parameter1 = program[i + 1]
+    } else if (instruction[2] === RELATIVE_MODE) {
+      parameter1 = program[relativeBase + program[i + 1]] ?? 0
+    } else {
+      parameter1 = program[program[i + 1]] ?? 0
+    }
+
+    if (instruction[3] === IMMEDIATE_MODE) {
+      parameter2 = program[i + 2]
+    } else if (instruction[3] === RELATIVE_MODE) {
+      parameter2 = program[relativeBase + program[i + 2]] ?? 0
+    } else {
+      parameter2 = program[program[i + 2]] ?? 0
+    }
+
+    if (opcode === ADD_OPCODE) {
+      const value = parameter1 + parameter2
+      if (instruction[4] === RELATIVE_MODE) {
+        program[relativeBase + program[i + 3]] = value
+      } else {
+        program[program[i + 3]] = value
+      }
+    } else if (opcode === MULTIPLY_OPCODE) {
+      const value = parameter1 * parameter2
+      if (instruction[4] === RELATIVE_MODE) {
+        program[relativeBase + program[i + 3]] = value
+      } else {
+        program[program[i + 3]] = value
+      }
+    } else if (opcode === WRITE_OPCODE) {
+      if (instruction[2] === RELATIVE_MODE) {
+        program[relativeBase + program[i + 1]] = input
+      } else {
+        program[program[i + 1]] = input
+      }
+    } else if (opcode === READ_OPCODE) {
+      output.push(parameter1)
+    } else if (opcode === JUMP_IF_TRUE_OPCODE) {
+      if (parameter1 !== 0) {
+        i = parameter2 - OPCODE_SHIFTS[opcode]
+      }
+    } else if (opcode === JUMP_IF_FALSE_OPCODE) {
+      if (parameter1 === 0) {
+        i = parameter2 - OPCODE_SHIFTS[opcode]
+      }
+    } else if (opcode === LESS_THAN_OPCODE) {
+      const value = parameter1 < parameter2 ? 1 : 0
+      if (instruction[4] === RELATIVE_MODE) {
+        program[relativeBase + program[i + 3]] = value
+      } else {
+        program[program[i + 3]] = value
+      }
+    } else if (opcode === EQUALS_OPCODE) {
+      const value = parameter1 === parameter2 ? 1 : 0
+      if (instruction[4] === RELATIVE_MODE) {
+        program[relativeBase + program[i + 3]] = value
+      } else {
+        program[program[i + 3]] = value
+      }
+    } else if (opcode === RELATIVE_OPCODE) {
+      relativeBase = relativeBase + parameter1
+    } else if (opcode === END_OPCODE) {
+      break
+    } else {
+      throw new Error(`Unkown opcode ${opcode}`)
+    }
+
+    i += OPCODE_SHIFTS[opcode]
+  }
+
+  return output
+}
+
+const result = runProgram().join(',')
+
+console.log(result)
