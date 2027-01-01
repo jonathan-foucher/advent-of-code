@@ -1,4 +1,5 @@
 import { readFile } from '../../utils/file-utils.js'
+import { getGreatestCommonDivisor } from '../../utils/math-utils.js'
 
 const FILE_NAME = 'input/input.txt'
 
@@ -22,16 +23,6 @@ for (let y = 0; y < HEIGHT; y++) {
       ASTEROIDS.add(key)
     }
   }
-}
-
-const getGreatestCommonDivisor = (a, b) => {
-  a = Math.abs(a)
-  b = Math.abs(b)
-
-  while (b !== 0) {
-    ;[a, b] = [b, a % b]
-  }
-  return a
 }
 
 const countDirections = (x0, y0) => {

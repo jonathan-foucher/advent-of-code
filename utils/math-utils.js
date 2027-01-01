@@ -35,3 +35,24 @@ export const not = (n, nbBits = 0) => {
     2
   )
 }
+
+export const getGreatestCommonDivisor = (a, b) => {
+  a = Math.abs(a)
+  b = Math.abs(b)
+
+  while (b !== 0) {
+    ;[a, b] = [b, a % b]
+  }
+  return a
+}
+
+export const getLeastCommonMultipleFromList = (values) => {
+  return values.reduce((lcm, value) => {
+    if (lcm === 0 || value === 0) {
+      return 0
+    }
+
+    const gcd = getGreatestCommonDivisor(lcm, value)
+    return Math.abs((lcm / gcd) * value)
+  }, 1)
+}
